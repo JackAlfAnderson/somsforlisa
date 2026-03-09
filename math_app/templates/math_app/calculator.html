@@ -1,0 +1,352 @@
+{% extends 'math_app/base.html' %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+    body {
+        background: #0a0a0f;
+        min-height: 100vh;
+    }
+
+    .calc-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Syne', sans-serif;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Фоновые градиентные пятна */
+    .calc-wrapper::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+        top: -100px;
+        left: -100px;
+        pointer-events: none;
+    }
+
+    .calc-wrapper::after {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+        bottom: -50px;
+        right: -50px;
+        pointer-events: none;
+    }
+
+    .calc-container {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        padding: 40px;
+        width: 420px;
+        box-shadow:
+            0 0 0 1px rgba(255,255,255,0.03),
+            0 32px 64px rgba(0,0,0,0.5),
+            inset 0 1px 0 rgba(255,255,255,0.08);
+        position: relative;
+        z-index: 1;
+    }
+
+    .calc-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 28px;
+    }
+
+    /* Дисплей */
+    .display-area {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 20px 24px;
+        margin-bottom: 28px;
+    }
+
+    .display-label {
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+        margin-bottom: 6px;
+        font-family: 'Space Mono', monospace;
+    }
+
+    .display-expression {
+        font-family: 'Space Mono', monospace;
+        font-size: 26px;
+        color: rgba(255,255,255,0.9);
+        min-height: 38px;
+        letter-spacing: 0.05em;
+        word-break: break-all;
+        line-height: 1.3;
+    }
+
+    .display-divider {
+        height: 1px;
+        background: rgba(255,255,255,0.06);
+        margin: 14px 0;
+    }
+
+    .display-result {
+        font-family: 'Space Mono', monospace;
+        font-size: 18px;
+        color: #a78bfa;
+        min-height: 28px;
+        letter-spacing: 0.05em;
+    }
+
+    /* Сетка кнопок */
+    .buttons-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    .btn-calc {
+        border: none;
+        border-radius: 16px;
+        font-family: 'Space Mono', monospace;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        height: 68px;
+        transition: all 0.15s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-calc::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: white;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        border-radius: inherit;
+    }
+
+    .btn-calc:active::after {
+        opacity: 0.08;
+    }
+
+    .btn-calc:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .btn-calc:active {
+        transform: translateY(0px);
+    }
+
+    /* Числа */
+    .btn-num {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.9);
+    }
+
+    .btn-num:hover {
+        background: rgba(255,255,255,0.11);
+        border-color: rgba(255,255,255,0.15);
+    }
+
+    /* Операторы */
+    .btn-op {
+        background: rgba(99, 102, 241, 0.2);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: #a78bfa;
+    }
+
+    .btn-op:hover {
+        background: rgba(99, 102, 241, 0.3);
+        border-color: rgba(167, 139, 250, 0.5);
+    }
+
+    /* Вычислить */
+    .btn-equal {
+        grid-column: span 2;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        border: none;
+        color: white;
+        font-size: 15px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-equal:hover {
+        background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Удалить */
+    .btn-delete {
+        background: rgba(236, 72, 153, 0.15);
+        border: 1px solid rgba(236, 72, 153, 0.25);
+        color: #f472b6;
+        font-size: 22px;
+    }
+
+    .btn-delete:hover {
+        background: rgba(236, 72, 153, 0.25);
+        border-color: rgba(244, 114, 182, 0.4);
+    }
+
+    /* Очистить */
+    .btn-clear {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .btn-clear:hover {
+        background: rgba(239, 68, 68, 0.22);
+        border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    /* Анимация появления */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .calc-container {
+        animation: fadeUp 0.5s ease forwards;
+    }
+
+    /* Мигающий курсор */
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+
+    .cursor {
+        display: inline-block;
+        width: 2px;
+        height: 26px;
+        background: rgba(255,255,255,0.6);
+        margin-left: 3px;
+        vertical-align: middle;
+        animation: blink 1s infinite;
+    }
+</style>
+
+<div class="calc-wrapper">
+    <div class="calc-container">
+        <div class="calc-title">// Калькулятор</div>
+
+        <!-- Дисплей -->
+        <div class="display-area">
+            <div class="display-label">Выражение</div>
+            <div class="display-expression" id="expression">&nbsp;<span class="cursor"></span></div>
+            <div class="display-divider"></div>
+            <div class="display-label">Результат</div>
+            <div class="display-result" id="result">&nbsp;</div>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="buttons-grid">
+            <!-- Строка 1 -->
+            <button class="btn-calc btn-clear" onclick="clearAll()">AC</button>
+            <button class="btn-calc btn-delete" onclick="deleteLast()">⌫</button>
+            <button class="btn-calc btn-op" onclick="addSymbol('(')">(</button>
+            <button class="btn-calc btn-op" onclick="addSymbol(')')">)</button>
+
+            <!-- Строка 2 -->
+            <button class="btn-calc btn-num" onclick="addSymbol('7')">7</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('8')">8</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('9')">9</button>
+            <button class="btn-calc btn-op" onclick="addSymbol('/')">÷</button>
+
+            <!-- Строка 3 -->
+            <button class="btn-calc btn-num" onclick="addSymbol('4')">4</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('5')">5</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('6')">6</button>
+            <button class="btn-calc btn-op" onclick="addSymbol('*')">×</button>
+
+            <!-- Строка 4 -->
+            <button class="btn-calc btn-num" onclick="addSymbol('1')">1</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('2')">2</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('3')">3</button>
+            <button class="btn-calc btn-op" onclick="addSymbol('-')">−</button>
+
+            <!-- Строка 5 -->
+            <button class="btn-calc btn-equal" onclick="calculate()">Вычислить</button>
+            <button class="btn-calc btn-num" onclick="addSymbol('0')">0</button>
+            <button class="btn-calc btn-op" onclick="addSymbol('+')">+</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let expression = '';
+
+    function updateDisplay() {
+        const exprEl = document.getElementById('expression');
+        exprEl.innerHTML = expression
+            ? expression + '<span class="cursor"></span>'
+            : '&nbsp;<span class="cursor"></span>';
+    }
+
+    function addSymbol(sym) {
+        expression += sym;
+        updateDisplay();
+    }
+
+    function deleteLast() {
+        expression = expression.slice(0, -1);
+        updateDisplay();
+    }
+
+    function clearAll() {
+        expression = '';
+        updateDisplay();
+        document.getElementById('result').innerHTML = '&nbsp;';
+    }
+
+    function calculate() {
+        const resultEl = document.getElementById('result');
+        try {
+            const res = eval(expression);
+            if (res === undefined || expression === '') {
+                resultEl.textContent = 'Ошибка';
+                resultEl.style.color = '#f87171';
+            } else {
+                resultEl.textContent = '= ' + res;
+                resultEl.style.color = '#a78bfa';
+            }
+        } catch {
+            resultEl.textContent = 'Ошибка';
+            resultEl.style.color = '#f87171';
+        }
+    }
+
+    // Поддержка клавиатуры
+    document.addEventListener('keydown', (e) => {
+        if ('0123456789+-*/().'.includes(e.key)) addSymbol(e.key);
+        else if (e.key === 'Enter') calculate();
+        else if (e.key === 'Backspace') deleteLast();
+        else if (e.key === 'Escape') clearAll();
+    });
+</script>
+
+{% endblock %}

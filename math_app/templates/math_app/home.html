@@ -1,0 +1,259 @@
+{% extends 'math_app/base.html' %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+    body {
+        background: #0a0a0f;
+        min-height: 100vh;
+    }
+
+    .home-wrapper {
+        min-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Syne', sans-serif;
+        position: relative;
+        overflow: hidden;
+        padding: 40px 20px;
+    }
+
+    /* Фоновые пятна */
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(80px);
+    }
+    .blob-1 {
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+        top: -200px; left: -200px;
+    }
+    .blob-2 {
+        width: 400px; height: 400px;
+        background: radial-gradient(circle, rgba(236, 72, 153, 0.08) 0%, transparent 70%);
+        bottom: -100px; right: -100px;
+    }
+    .blob-3 {
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(167, 139, 250, 0.08) 0%, transparent 70%);
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    /* Заголовок */
+    .home-eyebrow {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: rgba(167, 139, 250, 0.7);
+        margin-bottom: 16px;
+        animation: fadeUp 0.4s ease forwards;
+    }
+
+    .home-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(42px, 6vw, 72px);
+        color: white;
+        text-align: center;
+        line-height: 1.05;
+        margin-bottom: 16px;
+        animation: fadeUp 0.5s ease forwards;
+    }
+
+    .home-title span {
+        background: linear-gradient(135deg, #a78bfa, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .home-subtitle {
+        font-size: 16px;
+        color: rgba(255,255,255,0.3);
+        text-align: center;
+        margin-bottom: 60px;
+        letter-spacing: 0.02em;
+        animation: fadeUp 0.6s ease forwards;
+    }
+
+    /* Карточки */
+    .cards-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-item {
+        background: rgba(255,255,255,0.04);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 28px;
+        padding: 36px 32px;
+        width: 260px;
+        text-decoration: none;
+        display: block;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .card-item::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 60%);
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .card-item:hover {
+        transform: translateY(-8px);
+        border-color: rgba(255,255,255,0.15);
+        box-shadow: 0 32px 60px rgba(0,0,0,0.4);
+        text-decoration: none;
+    }
+
+    .card-item:hover::before {
+        opacity: 1;
+    }
+
+    /* Иконка */
+    .card-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        margin-bottom: 20px;
+    }
+
+    .icon-purple { background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .icon-pink   { background: rgba(236, 72, 153, 0.2); border: 1px solid rgba(236, 72, 153, 0.3); }
+    .icon-cyan   { background: rgba(6, 182, 212, 0.2);  border: 1px solid rgba(6, 182, 212, 0.3); }
+
+    .card-number {
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        color: rgba(255,255,255,0.2);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+
+    .card-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 20px;
+        color: white;
+        margin-bottom: 10px;
+    }
+
+    .card-desc {
+        font-size: 13px;
+        color: rgba(255,255,255,0.35);
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .card-arrow {
+        font-family: 'Space Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: gap 0.3s ease;
+    }
+
+    .arrow-purple { color: #a78bfa; }
+    .arrow-pink   { color: #f472b6; }
+    .arrow-cyan   { color: #22d3ee; }
+
+    .card-item:hover .card-arrow {
+        gap: 14px;
+    }
+
+    /* Анимации */
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-item:nth-child(1) { animation: fadeUp 0.5s 0.1s ease both; }
+    .card-item:nth-child(2) { animation: fadeUp 0.5s 0.2s ease both; }
+    .card-item:nth-child(3) { animation: fadeUp 0.5s 0.3s ease both; }
+
+    /* Нижняя строка */
+    .home-footer {
+        margin-top: 48px;
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        color: rgba(255,255,255,0.15);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        animation: fadeUp 0.7s ease forwards;
+        position: relative;
+        z-index: 1;
+    }
+</style>
+
+<div class="home-wrapper">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="home-eyebrow">// Математический инструментарий</div>
+
+    <h1 class="home-title">
+        Считай <span>умнее</span>
+    </h1>
+
+    <p class="home-subtitle">Три инструмента для быстрых вычислений</p>
+
+    <div class="cards-row">
+
+        <a href="/calculator/" class="card-item">
+            <div class="card-icon icon-purple">🔢</div>
+            <div class="card-number">// 01</div>
+            <div class="card-title">Калькулятор</div>
+            <div class="card-desc">Любые арифметические выражения — сложение, вычитание, умножение, деление</div>
+            <div class="card-arrow arrow-purple">Открыть →</div>
+        </a>
+
+        <a href="/sqrt/" class="card-item">
+            <div class="card-icon icon-pink">√</div>
+            <div class="card-number">// 02</div>
+            <div class="card-title">Корень числа</div>
+            <div class="card-desc">Быстрое извлечение квадратного корня из любого положительного числа</div>
+            <div class="card-arrow arrow-pink">Открыть →</div>
+        </a>
+
+        <a href="/quadratic/" class="card-item">
+            <div class="card-icon icon-cyan">📐</div>
+            <div class="card-number">// 03</div>
+            <div class="card-title">Квадратное уравнение</div>
+            <div class="card-desc">Решение уравнения ax² + bx + c = 0 с нахождением дискриминанта</div>
+            <div class="card-arrow arrow-cyan">Открыть →</div>
+        </a>
+
+    </div>
+
+    <div class="home-footer">Математика — это просто</div>
+</div>
+
+{% endblock %}

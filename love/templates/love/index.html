@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для Лизы ♡</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6f0;
+    --blush: #f2c4ce;
+    --rose: #d4788a;
+    --deep: #7a3a4a;
+    --warm: #e8a598;
+    --text: #3d2030;
+    --muted: #a07080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Кастомный курсор */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--rose);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid rgba(212, 120, 138, 0.4);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* Частицы */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    font-size: 12px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    color: var(--rose);
+  }
+
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-100px) rotate(360deg); }
+  }
+
+  /* Навигация */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(to bottom, rgba(253,246,240,0.95) 0%, transparent 100%);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 48px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--rose);
+    transition: width 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--rose); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* =================== СЕКЦИЯ 1 — HERO =================== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+    padding: 100px 20px;
+  }
+
+  .hero-decor {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-decor-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(212,120,138,0.15);
+  }
+
+  .circle-1 { width: 500px; height: 500px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .circle-2 { width: 350px; height: 350px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  .circle-3 { width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    animation: fadeIn 1s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(72px, 12vw, 140px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--deep);
+    line-height: 0.9;
+    margin-bottom: 32px;
+    animation: fadeIn 1.2s 0.2s ease forwards;
+    opacity: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: var(--muted);
+    margin-bottom: 60px;
+    animation: fadeIn 1s 0.4s ease forwards;
+    opacity: 0;
+    max-width: 400px;
+    line-height: 1.6;
+  }
+
+  .hero-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeIn 1s 0.8s ease forwards;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .hero-scroll span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--rose), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.5); opacity: 0.5; }
+  }
+
+  /* =================== СЕКЦИИ =================== */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    text-align: center;
+    padding: 80px 20px 60px;
+  }
+
+  .section-num {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--blush);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--deep);
+    line-height: 1.1;
+  }
+
+  .section-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--rose), transparent);
+    margin: 20px auto 0;
+  }
+
+  /* =================== ПРИЧИНЫ =================== */
+  #reasons {
+    background: linear-gradient(180deg, var(--cream) 0%, #fef0f3 100%);
+    padding-bottom: 100px;
+  }
+
+  .reasons-grid {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .reason-card {
+    background: white;
+    border: 1px solid rgba(212,120,138,0.12);
+    border-radius: 24px;
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .reason-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reason-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(242,196,206,0.15) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    border-radius: inherit;
+  }
+
+  .reason-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(212,120,138,0.15);
+    border-color: rgba(212,120,138,0.3);
+  }
+
+  .reason-card:hover::before { opacity: 1; }
+
+  .reason-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(212,120,138,0.2);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .reason-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .reason-text {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* =================== ВСЕЛЕННАЯ =================== */
+  #universe {
+    background: #1a0a14;
+    padding-bottom: 100px;
+    color: white;
+  }
+
+  #universe .section-title { color: #f2c4ce; }
+  #universe .section-num { color: rgba(242,196,206,0.4); }
+
+  .stars-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle ease infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  .universe-grid {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .universe-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(242,196,206,0.15);
+    border-radius: 24px;
+    padding: 40px 32px;
+    text-align: center;
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .universe-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .universe-card:hover {
+    background: rgba(242,196,206,0.07);
+    border-color: rgba(242,196,206,0.35);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .universe-emoji {
+    font-size: 40px;
+    margin-bottom: 20px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(242,196,206,0.4));
+  }
+
+  .universe-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: #f2c4ce;
+    margin-bottom: 12px;
+  }
+
+  .universe-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* =================== ИСТОРИЯ =================== */
+  #history {
+    background: linear-gradient(180deg, #fef0f3 0%, var(--cream) 100%);
+    padding-bottom: 120px;
+  }
+
+  .timeline {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--blush), transparent);
+    transform: translateX(-50%);
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 56px;
+    position: relative;
+    opacity: 0;
+    transition: all 0.6s ease;
+  }
+
+  .timeline-item.visible { opacity: 1; }
+
+  .timeline-item:nth-child(odd) {
+    flex-direction: row;
+    transform: translateX(-30px);
+  }
+
+  .timeline-item:nth-child(even) {
+    flex-direction: row-reverse;
+    transform: translateX(30px);
+  }
+
+  .timeline-item.visible {
+    transform: translateX(0);
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    transform: translate(-50%, -50%);
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--rose);
+    border: 3px solid var(--cream);
+    box-shadow: 0 0 0 4px rgba(212,120,138,0.2);
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  .timeline-content {
+    width: calc(50% - 40px);
+    background: white;
+    border: 1px solid rgba(212,120,138,0.12);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(212,120,138,0.08);
+  }
+
+  .timeline-date {
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 8px;
+  }
+
+  .timeline-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .timeline-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* =================== ФИНАЛ =================== */
+  .finale {
+    background: var(--deep);
+    padding: 120px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .finale::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(242,196,206,0.1) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .finale-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--blush);
+    line-height: 1.5;
+    max-width: 600px;
+    margin: 0 auto 32px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .finale-heart {
+    font-size: 48px;
+    display: block;
+    margin: 0 auto;
+    animation: heartbeat 1.5s ease infinite;
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.2); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+  }
+
+  /* Утилиты */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .timeline::before { left: 20px; }
+    .timeline-item, .timeline-item:nth-child(even) { flex-direction: column; gap: 12px; transform: none; }
+    .timeline-dot { left: 20px; }
+    .timeline-content { width: 100%; margin-left: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Частицы -->
+<div class="particles" id="particles"></div>
+
+<!-- Навигация -->
+<nav>
+  <ul class="nav-links">
+    <li><a href="#reasons">Причины</a></li>
+    <li><a href="#universe">Вселенная</a></li>
+    <li><a href="#history">История</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="hero">
+  <div class="hero-decor">
+    <div class="hero-decor-circle circle-1"></div>
+    <div class="hero-decor-circle circle-2"></div>
+    <div class="hero-decor-circle circle-3"></div>
+  </div>
+
+  <p class="hero-eyebrow">Любимая ,это всё для тебя</p>
+  <h1 class="hero-name">Лиза</h1>
+  <p class="hero-sub">Есть вещи, которые мало сказать вслух — но можно написать здесь</p>
+
+  <div class="hero-scroll" onclick="document.getElementById('reasons').scrollIntoView({behavior:'smooth'})">
+    <span>Листай</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Причины почему люблю -->
+<section id="reasons">
+  <div class="section-header">
+    <span class="section-num">01 —</span>
+    <h2 class="section-title">И почему я тебя люблю..</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="reasons-grid">
+    <div class="reason-card">
+      <div class="reason-num">01</div>
+      <div class="reason-title">Твоя улыбка</div>
+      <div class="reason-text">Когда ты улыбаешься — я тоже хочу улыбаться вместе с тобой. Это то почему я хочу быть всегда рядом</div>
+    </div>
+    <div class="reason-card">
+      <div class="reason-num">02</div>
+      <div class="reason-title">Твои мысли</div>
+      <div class="reason-text">Все о чем ты думаешь это то, о чем не успел подумать я. Наши сердца поют в унисон.</div>
+    </div>
+    <div class="reason-card">
+      <div class="reason-num">03</div>
+      <div class="reason-title">Твоя доброта</div>
+      <div class="reason-text">Нет ничего дороже твоего доброго сердечка в этом мире. Он явно его не достоин</div>
+    </div>
+    <div class="reason-card">
+      <div class="reason-num">04</div>
+      <div class="reason-title">Рядом с тобой</div>
+      <div class="reason-text">Мне не нужно никуда торопиться, когда ты рядом. Просто быть — уже достаточно.</div>
+    </div>
+    <div class="reason-card">
+      <div class="reason-num">05</div>
+      <div class="reason-title">Твой смех</div>
+      <div class="reason-text">Есть звуки, которые хочется слышать снова и снова. Твой смех — один из них.</div>
+    </div>
+    <div class="reason-card">
+      <div class="reason-num">06</div>
+      <div class="reason-title">Ты — это ты</div>
+      <div class="reason-text">Не за что-то конкретное. Просто за то, что ты существуешь именно такой, какая ты есть.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Наша вселенная — Созвездие -->
+<section id="universe">
+  <div class="stars-bg" id="stars"></div>
+  <div class="section-header">
+    <span class="section-num">02 —</span>
+    <h2 class="section-title">Созвездие Ликади</h2>
+    <div class="section-divider" style="background: linear-gradient(to right, transparent, #f2c4ce, transparent)"></div>
+  </div>
+
+  <div style="position:relative; width:100%; height:500px;">
+    <canvas id="constellation"></canvas>
+    <p style="
+      position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+      font-size:11px; letter-spacing:0.15em; text-transform:uppercase;
+      color:rgba(255,255,255,0.2); pointer-events:none;
+      font-family:'Jost',sans-serif;
+    ">Наведи на звезду</p>
+  </div>
+
+  <!-- Карточка -->
+  <div id="conCard" style="
+    position:fixed;
+    background:rgba(13,8,18,0.95);
+    border:1px solid rgba(242,196,206,0.2);
+    border-radius:20px;
+    padding:24px 28px;
+    width:250px;
+    pointer-events:none;
+    z-index:500;
+    opacity:0;
+    transform:translateY(8px) scale(0.97);
+    transition:all 0.25s ease;
+    backdrop-filter:blur(16px);
+    box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  ">
+    <span style="position:absolute;top:16px;right:20px;font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:rgba(242,196,206,0.1);" id="conNum">01</span>
+    <span style="font-size:26px;margin-bottom:10px;display:block;" id="conEmoji">🌙</span>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:#f2c4ce;margin-bottom:8px;" id="conTitle"></div>
+    <div style="font-size:12px;color:rgba(255,255,255,0.4);line-height:1.7;font-weight:300;" id="conText"></div>
+  </div>
+</section>
+
+<!-- Наша история -->
+<section id="history">
+  <div class="section-header">
+    <span class="section-num">03 —</span>
+    <h2 class="section-title">Наша история</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Начало</div>
+        <div class="timeline-title">Мы с тобой познакомились</div>
+        <div class="timeline-text">Из стольки тысяч человек и миллионнов групп, в тот день я выбрал именно тебя. Тогда я и представить не мог во что это обернется</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Лето</div>
+        <div class="timeline-title">Наши первые разговоры и ролка</div>
+        <div class="timeline-text">Мы говорили о чем угодно, но говорили так интересно. Я был обескуражен тем, что ты тоже пишешь мне первая..</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Момент</div>
+        <div class="timeline-title">Когда я понял</div>
+        <div class="timeline-text">Был один момент — тихий, почти незаметный — когда я понял, что хочу влюбиться в тебя поуши.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Осень</div>
+        <div class="timeline-title">Когда ты сделала первый шаг</div>
+        <div class="timeline-text">Я все еще помню ту прекрасную ночь , когда мы признались друг другу. Мне не верилось, что все так быстро произошло</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Наш первый месяц</div>
+        <div class="timeline-title">Мы так стеснялись</div>
+        <div class="timeline-text">Я никогда еще не чувствовал себя таким любимым</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Зима</div>
+        <div class="timeline-title">Ты - лучшая</div>
+        <div class="timeline-text">Я столько всего к тебе чувствовал. У меня никогда не было такой теплой зимы</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Весна</div>
+        <div class="timeline-title">Мы стали так близки</div>
+        <div class="timeline-text">Я доверяю тебе все, что у меня есть.</div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="timeline-date">Впереди</div>
+        <div class="timeline-title">Продолжение следует...</div>
+        <div class="timeline-text">Эта страница ещё не дописана. Я буду счастлив если мы будем писать ее вместе.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Финал -->
+<div class="finale">
+  <p class="finale-text">«Я люблю тебя»</p>
+  <span class="finale-heart">♡</span>
+</div>
+
+<script>
+  // Кастомный курсор
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+
+  // Частицы
+  const symbols = ['✦', '·', '♡', '✿', '·', '✦', '·'];
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.fontSize = (8 + Math.random() * 10) + 'px';
+    p.style.animationDuration = (12 + Math.random() * 16) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    container.appendChild(p);
+  }
+
+  // Звёзды
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      animation-duration:${2 + Math.random()*4}s;
+      animation-delay:${Math.random()*4}s;
+      opacity:${0.2 + Math.random()*0.6};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Scroll анимации
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reason-card, .universe-card, .timeline-item').forEach(el => observer.observe(el));
+// ===== СОЗВЕЗДИЕ =====
+  const conData = [
+    { emoji:'✨', title:'Надежда',    text:'Звезда , которая не должна потухнуть никогда. Надежда на то что мы будем вместе, не смотря ни на что.' },
+    { emoji:'✨', title:'Верность ',  text:'Пока горит созвездие нашей любви, будет гореть и звезда верности. Нашей верности друг к другу.' },
+    { emoji:'✨', title:'Нежность',   text:'Звезда языка нашей любви. В твоих объятиях, мне кажется, мягче чем на облаке.' },
+    { emoji:'✨', title:'Понимание',    text:'Звезда, что бережет нас по сей день. Нам не нужно слов чтобы друг друга понять.' },
+    { emoji:'✨', title:'Счастье',   text:'Та самая звезда, которая не дает потухнуть огню в наших сердцах' },
+    { emoji:'✨', title:'Вечность', text:'Нам с тобой молчать — не неловко, а бесконечно хорошо. Я готов молчать вечность, но рядом с тобой' },
+    { emoji:'✨', title:'Доверие', text:'Звезда глядя на которую можно засыпать спокойно, зная, что ты думаешь обо мне с той же нежностью, с какой я засыпаю о тебе.' },
+    { emoji:'✨', title:'Благодарность', text:'Звезда, что горит ярче всех. За то, что ты есть. За то, что ты именно такая. За то, что выбрала меня.' },
+];
+
+  const conLines = [
+    [0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,0],  // контур
+    [0,4],[2,6],[1,5],                                  // внутренние диагонали
+  ];
+const conPos = [
+    { x: 0.38, y: 0.20 },  // 0 — верх левый холм
+    { x: 0.50, y: 0.30 },  // 1 — центр верх (впадина)
+    { x: 0.62, y: 0.20 },  // 2 — верх правый холм
+    { x: 0.70, y: 0.35 },  // 3 — правый бок
+    { x: 0.62, y: 0.55 },  // 4 — низ правый
+    { x: 0.50, y: 0.72 },  // 5 — острие сердца
+    { x: 0.38, y: 0.55 },  // 6 — низ левый
+    { x: 0.30, y: 0.35 },  // 7 — левый бок
+  ];
+
+  const conCanvas = document.getElementById('constellation');
+  const conCtx = conCanvas.getContext('2d');
+  const conCard = document.getElementById('conCard');
+  let conW, conH, conStars = [], conHovered = -1, conFrame = 0;
+
+  function conResize() {
+    const rect = conCanvas.parentElement.getBoundingClientRect();
+    conW = conCanvas.width = rect.width;
+    conH = conCanvas.height = rect.height;
+    conStars = conPos.map((p,i) => ({
+      x: p.x * conW, y: p.y * conH,
+      pulse: Math.random() * Math.PI * 2,
+      data: conData[i], idx: i
+    }));
+  }
+
+  // Фоновые мини-звёздочки
+  const conBg = Array.from({length:80}, () => ({
+    x: Math.random(), y: Math.random(),
+    r: 0.4 + Math.random(),
+    op: 0.1 + Math.random() * 0.4,
+    sp: 1.5 + Math.random() * 3,
+    ph: Math.random() * Math.PI * 2,
+  }));
+
+  function conDraw() {
+    conFrame++;
+    conCtx.clearRect(0, 0, conW, conH);
+
+    // Фон
+    const bg = conCtx.createLinearGradient(0, 0, 0, conH);
+    bg.addColorStop(0, '#1a0a14');
+    bg.addColorStop(1, '#0d0812');
+    conCtx.fillStyle = bg;
+    conCtx.fillRect(0, 0, conW, conH);
+
+    // Мини-звёздочки
+    conBg.forEach(s => {
+      const t = 0.5 + 0.5 * Math.sin(conFrame * 0.01 * s.sp + s.ph);
+      conCtx.beginPath();
+      conCtx.arc(s.x * conW, s.y * conH, s.r, 0, Math.PI*2);
+      conCtx.fillStyle = `rgba(255,255,255,${s.op * t})`;
+      conCtx.fill();
+    });
+
+    // Туманность
+    const cx = conStars.reduce((a,s)=>a+s.x,0)/conStars.length;
+    const cy = conStars.reduce((a,s)=>a+s.y,0)/conStars.length;
+    const neb = conCtx.createRadialGradient(cx,cy,0,cx,cy,160);
+    neb.addColorStop(0,'rgba(212,120,138,0.07)');
+    neb.addColorStop(1,'transparent');
+    conCtx.fillStyle = neb;
+    conCtx.fillRect(0,0,conW,conH);
+
+    // Линии
+    conLines.forEach(([a,b]) => {
+      const sa = conStars[a], sb = conStars[b];
+      const hov = conHovered===a || conHovered===b;
+      conCtx.beginPath();
+      conCtx.moveTo(sa.x,sa.y);
+      conCtx.lineTo(sb.x,sb.y);
+      conCtx.strokeStyle = hov ? 'rgba(242,196,206,0.65)' : 'rgba(242,196,206,0.14)';
+      conCtx.lineWidth = hov ? 1.5 : 0.8;
+      conCtx.stroke();
+    });
+
+    // Звёзды
+    conStars.forEach((s,i) => {
+      const p = 0.5 + 0.5*Math.sin(conFrame*0.025 + s.pulse);
+      const hov = conHovered===i;
+      const gr = hov ? 44 : 18 + p*8;
+      const cr = hov ? 8 : 4.5 + p*1.5;
+
+      const glow = conCtx.createRadialGradient(s.x,s.y,0,s.x,s.y,gr);
+      glow.addColorStop(0, hov?'rgba(242,196,206,0.55)':'rgba(242,196,206,0.22)');
+      glow.addColorStop(1,'transparent');
+      conCtx.fillStyle = glow;
+      conCtx.beginPath();
+      conCtx.arc(s.x,s.y,gr,0,Math.PI*2);
+      conCtx.fill();
+
+      conCtx.beginPath();
+      conCtx.arc(s.x,s.y,cr,0,Math.PI*2);
+      const core = conCtx.createRadialGradient(s.x,s.y,0,s.x,s.y,cr);
+      core.addColorStop(0,'white');
+      core.addColorStop(0.4,'#f2c4ce');
+      core.addColorStop(1,'#d4788a');
+      conCtx.fillStyle = core;
+      conCtx.fill();
+
+      if (hov) {
+        conCtx.strokeStyle = 'rgba(255,255,255,0.5)';
+        conCtx.lineWidth = 0.8;
+        conCtx.beginPath();
+        conCtx.moveTo(s.x-18,s.y); conCtx.lineTo(s.x+18,s.y);
+        conCtx.moveTo(s.x,s.y-18); conCtx.lineTo(s.x,s.y+18);
+        conCtx.stroke();
+      }
+    });
+
+    requestAnimationFrame(conDraw);
+  }
+
+  conCanvas.addEventListener('mousemove', e => {
+    const rect = conCanvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let found = -1;
+    conStars.forEach((s,i) => { if(Math.hypot(mx-s.x, my-s.y) < 28) found=i; });
+    conHovered = found;
+    if (found !== -1) {
+      const s = conStars[found];
+      document.getElementById('conEmoji').textContent = s.data.emoji;
+      document.getElementById('conTitle').textContent = s.data.title;
+      document.getElementById('conText').textContent  = s.data.text;
+      document.getElementById('conNum').textContent   = String(found+1).padStart(2,'0');
+      let cx = e.clientX + 20, cy = e.clientY - 60;
+      const vw = window.innerWidth;
+      if (cx + 260 > vw) cx = e.clientX - 270;
+      if (cy < 10) cy = 10;
+      conCard.style.left = cx + 'px';
+      conCard.style.top  = cy + 'px';
+      conCard.style.opacity = '1';
+      conCard.style.transform = 'translateY(0) scale(1)';
+    } else {
+      conCard.style.opacity = '0';
+      conCard.style.transform = 'translateY(8px) scale(0.97)';
+    }
+  });
+
+  conCanvas.addEventListener('mouseleave', () => {
+    conHovered = -1;
+    conCard.style.opacity = '0';
+    conCard.style.transform = 'translateY(8px) scale(0.97)';
+  });
+
+  window.addEventListener('resize', conResize);
+  conResize();
+  conDraw();
+</script>
+</body>
+</html>

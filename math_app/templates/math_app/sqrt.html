@@ -1,0 +1,256 @@
+{% extends 'math_app/base.html' %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+    body {
+        background: #0a0a0f;
+        min-height: 100vh;
+    }
+
+    .sqrt-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Syne', sans-serif;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(80px);
+    }
+    .blob-1 {
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, transparent 70%);
+        top: -150px; right: -150px;
+    }
+    .blob-2 {
+        width: 350px; height: 350px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%);
+        bottom: -100px; left: -100px;
+    }
+
+    .sqrt-container {
+        background: rgba(255,255,255,0.04);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 32px;
+        padding: 44px 40px;
+        width: 420px;
+        box-shadow:
+            0 0 0 1px rgba(255,255,255,0.03),
+            0 32px 64px rgba(0,0,0,0.5),
+            inset 0 1px 0 rgba(255,255,255,0.08);
+        position: relative;
+        z-index: 1;
+        animation: fadeUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-eyebrow {
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(244, 114, 182, 0.6);
+        margin-bottom: 6px;
+    }
+
+    .page-title {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: 32px;
+        color: white;
+        margin-bottom: 32px;
+        line-height: 1.1;
+    }
+
+    .page-title span {
+        background: linear-gradient(135deg, #f472b6, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Поле ввода */
+    .input-area {
+        margin-bottom: 20px;
+    }
+
+    .input-label {
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .input-field {
+        width: 100%;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 16px 20px;
+        font-family: 'Space Mono', monospace;
+        font-size: 24px;
+        color: white;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        -moz-appearance: textfield;
+    }
+
+    .input-field::-webkit-outer-spin-button,
+    .input-field::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+    }
+
+    .input-field:focus {
+        border-color: rgba(244, 114, 182, 0.4);
+        box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.08);
+    }
+
+    .input-field::placeholder {
+        color: rgba(255,255,255,0.15);
+    }
+
+    /* Кнопка */
+    .btn-calculate {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+        border: none;
+        border-radius: 16px;
+        font-family: 'Syne', sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 20px rgba(236, 72, 153, 0.3);
+        margin-top: 8px;
+    }
+
+    .btn-calculate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(236, 72, 153, 0.45);
+    }
+
+    .btn-calculate:active {
+        transform: translateY(0);
+    }
+
+    /* Результат */
+    .result-area {
+        margin-top: 24px;
+        background: rgba(0,0,0,0.25);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 20px;
+        padding: 24px;
+        animation: fadeUp 0.3s ease forwards;
+    }
+
+    .result-label {
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.25);
+        margin-bottom: 8px;
+    }
+
+    .result-formula {
+        font-family: 'Space Mono', monospace;
+        font-size: 13px;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 8px;
+    }
+
+    .result-value {
+        font-family: 'Space Mono', monospace;
+        font-size: 36px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #f472b6, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .result-error {
+        font-family: 'Space Mono', monospace;
+        font-size: 14px;
+        color: #f87171;
+    }
+
+    /* Подсказка */
+    .hint {
+        margin-top: 16px;
+        font-family: 'Space Mono', monospace;
+        font-size: 11px;
+        color: rgba(255,255,255,0.15);
+        letter-spacing: 0.05em;
+        text-align: center;
+    }
+</style>
+
+<div class="sqrt-wrapper">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="sqrt-container">
+        <div class="page-eyebrow">// 02 — Корень числа</div>
+        <div class="page-title">√ <span>Квадратный</span> корень</div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="input-area">
+                <label class="input-label">Введи число</label>
+                <input
+                    type="number"
+                    name="num"
+                    class="input-field"
+                    placeholder="например: 144"
+                    step="any"
+                    required
+                    {% if request.method == 'POST' %}value="{{ request.POST.num }}"{% endif %}
+                >
+            </div>
+
+            <button type="submit" class="btn-calculate">Извлечь корень</button>
+        </form>
+
+        {% if result is not None %}
+        <div class="result-area">
+            <div class="result-label">Результат</div>
+            <div class="result-formula">√{{ request.POST.num }} =</div>
+            <div class="result-value">{{ result|floatformat:6 }}</div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="result-area">
+            <div class="result-error">⚠ {{ error }}</div>
+        </div>
+        {% endif %}
+
+        <div class="hint">Поддерживаются дробные числа · Только ≥ 0</div>
+    </div>
+</div>
+
+{% endblock %}
