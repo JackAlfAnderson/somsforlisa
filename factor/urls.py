@@ -19,6 +19,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('math_app.urls')),
-    path('love/', include('love.urls')),  # ← добавь
+    path('', include('love.urls')),        # ← теперь главная это love
+    path('math/', include('math_app.urls')), # ← math переехал сюда
 ]
